@@ -43,4 +43,8 @@ public class Read {
         return num;
         
     }
+
+    public static String stringReader(){
+        return scan.nextLine();
+    }
 }
