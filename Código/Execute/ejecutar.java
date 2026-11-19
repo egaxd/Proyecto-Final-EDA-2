@@ -93,6 +93,9 @@ public class ejecutar{
                                 System.out.println("Volviendo al menú principal...");
                                 continuar = false;
                             }
+                            default ->{
+                                System.out.println("Opción inválida");
+                            }
                         }
                     }while(continuar);
                 }
