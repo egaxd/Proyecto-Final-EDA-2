@@ -12,23 +12,23 @@ public class ArbolAVL {
     }
 
     private int height(Node node) {
-        return node != null ? node.height : -1;
+        return node != null ? node.getHeight() : -1;
     }
 
     private void updateHeight(Node node) {
-        int leftChildH = height(node.left);
-        int rightChildH = height(node.right);
-        node.height = Math.max(leftChildH, rightChildH)+1;
+        int leftChildH = height(node.getLeft());
+        int rightChildH = height(node.getRight());
+        node.setHeight(Math.max(leftChildH, rightChildH)+1);
     }
 
     private int balanceFactor(Node node) {
-        return height(node.right) - height(node.left);
+        return height(node.getRight()) - height(node.getLeft());
     }
 
     private Node rightRotation(Node node) {
-        Node leftChild = node.left;
-        node.left = leftChild.right;
-        leftChild.right = node;
+        Node leftChild = node.getLeft();
+        node.setLeft(leftChild.getRight());
+        leftChild.setRight(node);
         
         updateHeight(node);
         updateHeight(leftChild);
@@ -37,9 +37,9 @@ public class ArbolAVL {
     }
 
     private Node leftRotation(Node node) {
-        Node rightChild = node.right;
-        node.right = rightChild.left;
-        rightChild.left = node;
+        Node rightChild = node.getRight();
+        node.setRight(rightChild.getLeft());
+        rightChild.setLeft(node);
 
         updateHeight(node);
         updateHeight(rightChild);
@@ -51,21 +51,21 @@ public class ArbolAVL {
         int bfactor = balanceFactor(node);
         //El subarbol derecho es más pesado
         if(bfactor > 1) {
-            if(balanceFactor(node.right) >= 0) {
+            if(balanceFactor(node.getRight()) >= 0) {
                 node = leftRotation(node);
             }
             else {
-                node.right = rightRotation(node.right);
+                node.setRight(rightRotation(node.getRight()));
                 node = leftRotation(node);
             }
         }
 
         if(bfactor < -1) {
-            if(balanceFactor(node.left) <= 0) {
+            if(balanceFactor(node.getLeft()) <= 0) {
                 node = rightRotation(node);
             }
             else {
-                node.left = leftRotation(node.left);
+                node.setLeft(leftRotation(node.getLeft()));
                 node = rightRotation(node);
             }
         }
@@ -78,13 +78,13 @@ public class ArbolAVL {
     }
 
     private Node find(int value, Node node) {
-        if(node == null || node.value == value)
+        if(node == null || node.getValue() == value)
             return node;
         
-        if(value < node.value)
-            return find(value, node.left);
+        if(value < node.getValue())
+            return find(value, node.getLeft());
         else
-            return find(value, node.right);
+            return find(value, node.getRight());
     }
 
     public boolean insert(int value) {
@@ -99,10 +99,10 @@ public class ArbolAVL {
     private Node insert(int value, Node node) {
         if(node == null)
             return new Node(value);
-        if(value < node.value) {
-            node.left = insert(value, node.left);
-        } else if (value > node.value){
-            node.right = insert(value, node.right);
+        if(value < node.getValue()) {
+            node.setLeft(insert(value, node.getLeft()));
+        } else if (value > node.getValue()){
+            node.setRight(insert(value, node.getRight()));
         }
         updateHeight(node);
         return rebalance(node);
@@ -120,23 +120,23 @@ public class ArbolAVL {
 
     private Node deleteNode(int value, Node node) {
         if (node == null) return null;
-        if(value < node.value){
-            node.left = deleteNode(value, node.left);
+        if(value < node.getValue()){
+            node.setLeft(deleteNode(value, node.getLeft()));
             updateHeight(node);
             return node = rebalance(node);
         }
-        else if(value > node.value){
-            node.right = deleteNode(value, node.right);
+        else if(value > node.getValue()){
+            node.setRight(deleteNode(value, node.getRight()));
             updateHeight(node);
             return node = rebalance(node);
         }
 
-        if(node.left == null && node.right == null) 
+        if(node.getLeft() == null && node.getRight() == null) 
             return node = null;
-        else if(node.left == null)
-            node = node.right;
-        else if(node.right == null)
-            node = node.left;
+        else if(node.getLeft() == null)
+            node = node.getRight();
+        else if(node.getRight() == null)
+            node = node.getLeft();
         else {
             deleteWithTwo(node);
         }
@@ -145,17 +145,17 @@ public class ArbolAVL {
     }
 
     private Node findMaxL(Node node) {
-        while(node.right != null) {
-            node = node.right;
+        while(node.getRight() != null) {
+            node = node.getRight();
         }
         return node;
     }
 
     private void deleteWithTwo(Node node) {
-        Node nwParent = findMaxL(node.left);
-        node.value = nwParent.value;
+        Node nwParent = findMaxL(node.getLeft());
+        node.setValue(nwParent.getValue());
 
-        node.left = deleteNode(nwParent.value, node.left);
+        node.setLeft(deleteNode(nwParent.getValue(), node.getLeft()));
     }
 
     public void imprimirArbol(){
@@ -165,13 +165,17 @@ public class ArbolAVL {
     private void imprimirRecursivo(Node node, String prefijo, boolean esUltimo) {
         if (node == null) return;
 
-        System.out.println(prefijo + (esUltimo ? "└─" : "├─") + node.value);
+        if(node == root){
+            System.out.println("------ Visualizacion del Arbol ------");
+            System.out.println(root.getValue() + " (Raíz)");
+        }
+        System.out.println(prefijo + (esUltimo ? "└─" : "├─") + node.getValue());
 
         String nuevoPrefijo = prefijo + (esUltimo ? "  " : "│ ");
 
-        if (node.right != null || node.left != null) {
-            imprimirRecursivo(node.right, nuevoPrefijo, node.left == null);
-            imprimirRecursivo(node.left, nuevoPrefijo, true);
+        if (node.getRight() != null || node.getLeft() != null) {
+            imprimirRecursivo(node.getRight(), nuevoPrefijo, node.getLeft() == null);
+            imprimirRecursivo(node.getLeft(), nuevoPrefijo, true);
         }
     }
 }
