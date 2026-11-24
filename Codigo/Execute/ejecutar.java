@@ -3,6 +3,7 @@ package Execute;
 import AVL.ArbolAVL;
 import ExpresionAritmetica.ExpresionInvalidaException;
 import ExpresionAritmetica.arithmeticExpressionTree;
+import RedBlack.RBTree;
 
 public class ejecutar{
     public static void main(String[] args) {
@@ -19,6 +20,7 @@ public class ejecutar{
             int op = Read.intReader();
             arithmeticExpressionTree aritmetricTree= null;
             ArbolAVL arbolAVL = new ArbolAVL();
+            RBTree arbolRB = new RBTree();
             switch(op){
                 case 1 -> {
                     int opAvl = 0;
@@ -99,7 +101,69 @@ public class ejecutar{
                         }
                     }while(continuar);
                 }
-                case 2 -> {}
+                case 2 -> {
+                    int opRb = 0;
+                    boolean continuar = true;
+                    do {
+                        System.out.println("Bienvenido al menú de Árboles Red Black");
+                        System.out.println("\t1) Agregar una nueva clave");
+                        System.out.println("\t2) Eliminar una clave existente");
+                        System.out.println("\t3) Mostrar Árbol Red Black");
+                        System.out.println("\t4) Volver al menú principal");
+                        opRb = Read.intReader();
+                        switch (opRb) {
+                            case 1 -> {
+                                do {
+                                    int value;
+                                    System.out.println("Ingrese el valor de la clave");
+                                    value = Read.intReader();
+                                    if (arbolRB.insertar(value)) {
+                                        System.out.println("La clave se agregó exitosamente");
+                                    }
+                                    System.out.println("¿Desea agregar otro valor?(Y/N)");
+                                } while (Read.confirmationReader());
+                            }
+                            case 2 -> {
+                                boolean again = false;
+                                do {
+                                    if (arbolRB.getRoot() != arbolRB.getNil()) {
+                                        again = false;
+                                        int value;
+                                        System.out.println("Ingresa el valor a eliminar");
+                                        value = Read.intReader();
+                                        if (arbolRB.eliminar(value)) {
+                                            System.out.println("El valor: " + value + " ha sido eliminado");
+                                        }
+                                        if (arbolRB.getRoot() != arbolRB.getNil()) {
+                                            System.out.println("¿Desea eliminar otra clave? (Y/N)");
+                                            again = Read.confirmationReader();
+                                        } else {
+                                            System.out.println("El árbol se ha vaciado");
+                                        }
+                                    } else {
+                                        System.out.println("El árbol está vacío, ingrese alguna clave");
+                                    }
+                                } while (again);
+                            }
+                            case 3 -> {
+                                if (arbolRB.getRoot() != arbolRB.getNil()) {
+                                    System.out.println("\n--- Árbol Red Black ---");
+                                    arbolRB.imprimirArbol();
+                                    System.out.println();
+                                } else {
+                                    System.out.println("El árbol está vacío, ingrese alguna clave");
+                                }
+                            }
+                            case 4 -> {
+                                System.out.println("Volviendo al menú principal...");
+                                continuar = false;
+                            }
+                            default -> {
+                                System.out.println("Opción inválida");
+                            }
+                        }
+                    } while (continuar);
+                }
                 case 3 -> {
                     int opAritm=0;
                     do{
