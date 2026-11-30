@@ -223,8 +223,19 @@ public class arithmeticExpressionTree {
         setEstaResuelto(true);
     }
 
-    public void imprimirArbol(){
-        imprimirRecursivo(raiz, "", true);
+    public void imprimirArbol() {
+        if (raiz == null) {
+            System.out.println("El árbol está vacío.");
+            return;
+        }
+
+        System.out.println("------ Visualización del Árbol ------");
+        System.out.println(raiz.getVal() + " (Raíz)");
+
+        if (raiz.getRightChild() != null || raiz.getLeftChild() != null) {
+            imprimirRecursivo(raiz.getRightChild(), "", raiz.getLeftChild() == null);
+            imprimirRecursivo(raiz.getLeftChild(), "", true);
+        }
     }
 
     private void imprimirRecursivo(nodoAritmetico nodo, String prefijo, boolean esUltimo) {

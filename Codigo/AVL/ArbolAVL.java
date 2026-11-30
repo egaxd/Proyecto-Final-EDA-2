@@ -158,17 +158,24 @@ public class ArbolAVL {
         node.setLeft(deleteNode(nwParent.getValue(), node.getLeft()));
     }
 
-    public void imprimirArbol(){
-        imprimirRecursivo(root, "", true);
+    public void imprimirArbol() {
+        if (root == null) {
+            System.out.println("El árbol está vacío.");
+            return;
+        }
+
+        System.out.println("------ Visualización del Árbol ------");
+        System.out.println(root.getValue() + " (Raíz)");
+
+        if (root.getRight() != null || root.getLeft() != null) {
+            imprimirRecursivo(root.getRight(), "", root.getLeft() == null);
+            imprimirRecursivo(root.getLeft(), "", true);
+        }
     }
 
     private void imprimirRecursivo(Node node, String prefijo, boolean esUltimo) {
         if (node == null) return;
 
-        if(node == root){
-            System.out.println("------ Visualizacion del Arbol ------");
-            System.out.println(root.getValue() + " (Raíz)");
-        }
         System.out.println(prefijo + (esUltimo ? "└─" : "├─") + node.getValue());
 
         String nuevoPrefijo = prefijo + (esUltimo ? "  " : "│ ");

@@ -123,40 +123,39 @@ public class RBTree {
             if (z.getPadre() == z.getPadre().getPadre().gethIzq()) {
                 RBNode tio = z.getPadre().getPadre().gethDer();
 
-                // Caso 1: El tío es rojo (recoloreo)
+                // El tío es rojo 
                 if (tio.isRed()) {
                     z.getPadre().setColor(RBNode.BLACK);
                     tio.setColor(RBNode.BLACK);
                     z.getPadre().getPadre().setColor(RBNode.RED);
                     z = z.getPadre().getPadre();
                 } else {
-                    // Caso 2: El tío es negro y z es hijo derecho (triángulo)
+                    //El tío es negro y z es hijo derecho
                     if (z == z.getPadre().gethDer()) {
                         z = z.getPadre();
                         rotarIzq(z);
                     }
-                    // Caso 3: El tío es negro y z es hijo izquierdo (línea recta)
+                    //El tío es negro y z es hijo izquierdo 
                     z.getPadre().setColor(RBNode.BLACK);
                     z.getPadre().getPadre().setColor(RBNode.RED);
                     rotarDer(z.getPadre().getPadre());
                 }
             } else {
-                // Rama simétrica: El padre es hijo derecho del abuelo
+                // El padre es hijo derecho del abuelo
                 RBNode tio = z.getPadre().getPadre().gethIzq();
 
-                // Caso 1 simétrico
                 if (tio.isRed()) {
                     z.getPadre().setColor(RBNode.BLACK);
                     tio.setColor(RBNode.BLACK);
                     z.getPadre().getPadre().setColor(RBNode.RED);
                     z = z.getPadre().getPadre();
                 } else {
-                    // Caso 2 simétrico
+                    
                     if (z == z.getPadre().gethIzq()) {
                         z = z.getPadre();
                         rotarDer(z);
                     }
-                    // Caso 3 simétrico
+
                     z.getPadre().setColor(RBNode.BLACK);
                     z.getPadre().getPadre().setColor(RBNode.RED);
                     rotarIzq(z.getPadre().getPadre());
@@ -243,7 +242,6 @@ public class RBTree {
             x = z.gethIzq();
             transplantar(z, z.gethIzq());
         } else {
-            // Sucesor inorden (mínimo del subárbol derecho)
             y = minimo(z.gethDer());
             colorOriginalY = y.getColor();
             x = y.gethDer();
@@ -306,13 +304,12 @@ public class RBTree {
                     x.getPadre().setColor(RBNode.BLACK);
                     w.gethDer().setColor(RBNode.BLACK);
                     rotarIzq(x.getPadre());
-                    x = this.root; // Termina la reparación
+                    x = this.root; 
                 }
             } else {
-                // Rama simétrica
+
                 RBNode w = x.getPadre().gethIzq(); // Hermano
 
-                // Caso 1 simétrico
                 if (w.isRed()) {
                     w.setColor(RBNode.BLACK);
                     x.getPadre().setColor(RBNode.RED);
@@ -320,19 +317,16 @@ public class RBTree {
                     w = x.getPadre().gethIzq();
                 }
 
-                // Caso 2 simétrico
                 if (w.gethDer().isBlack() && w.gethIzq().isBlack()) {
                     w.setColor(RBNode.RED);
                     x = x.getPadre();
                 } else {
-                    // Caso 3 simétrico
                     if (w.gethIzq().isBlack()) {
                         w.gethDer().setColor(RBNode.BLACK);
                         w.setColor(RBNode.RED);
                         rotarIzq(w);
                         w = x.getPadre().gethIzq();
                     }
-                    // Caso 4 simétrico
                     w.setColor(x.getPadre().getColor());
                     x.getPadre().setColor(RBNode.BLACK);
                     w.gethIzq().setColor(RBNode.BLACK);
@@ -354,8 +348,9 @@ public class RBTree {
             return;
         }
 
+        System.out.println("------ Visualización del Árbol ------");
         String colorRaiz = this.root.isRed() ? "(R)" : "(N)";
-        System.out.println(this.root.getKey() + " " + colorRaiz);
+        System.out.println(this.root.getKey() + " " + colorRaiz + " (Raíz)");
 
         if (this.root.gethDer() != this.nil || this.root.gethIzq() != this.nil) {
             this.imprimirRecursivo(this.root.gethDer(), "", this.root.gethIzq() == this.nil);
