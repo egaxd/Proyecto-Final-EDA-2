@@ -10,6 +10,15 @@ public class RBNode {
     private RBNode padre;
     private boolean color;
 
+    /**
+     * Construye un nodo con todos sus atributos especificados
+     *
+     * @param key clave entera almacenada en el nodo
+     * @param hIzq referencia al hijo izquierdo
+     * @param hDer referencia al hijo derecho
+     * @param padre referencia al nodo padre
+     * @param color color del nodo (RED o BLACK)
+     */
     public RBNode(int key, RBNode hIzq, RBNode hDer, RBNode padre, boolean color) {
         this.key = key;
         this.hIzq = hIzq;
@@ -18,6 +27,12 @@ public class RBNode {
         this.color = color;
     }
 
+    /**
+     * Construye un nuevo nodo rojo inicializando sus enlaces hacia el centinela nil
+     *
+     * @param key clave entera del nodo
+     * @param nil nodo centinela utilizado para hojas y padre inicial
+     */
     public RBNode(int key, RBNode nil) {
         this.key = key;
         this.hIzq = nil;
@@ -26,8 +41,9 @@ public class RBNode {
         this.color = RED;
     }
 
-
-    //Constructor para el nil
+    /**
+     * Construye el nodo centinela nil de color negro y clave 0
+     */
     public RBNode() {
         this.key = 0;
         this.color = BLACK;
@@ -65,10 +81,16 @@ public class RBNode {
         return this.color;
     }
 
+    /**
+     * Indica si el nodo es de color rojo.
+     */
     public boolean isRed() {
         return this.color == RED;
     }
 
+    /**
+     * Indica si el nodo es de color negro.
+     */
     public boolean isBlack() {
         return this.color == BLACK;
     }
