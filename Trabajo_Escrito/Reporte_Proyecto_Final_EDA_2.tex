@@ -1,0 +1,293 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{pmboxdraw} % conectores └─ ├─
+\usepackage{graphicx} % Required for inserting images
+\usepackage[margin=2cm]{geometry}
+\usepackage{url}
+\urlstyle{same}
+\Urlmuskip=0mu plus 2mu % permite cortar las URL largas
+
+\setlength{\parindent}{0pt} % Quita la sangría en todo el documento
+\setlength{\parskip}{0.6em} % Separación entre párrafos (sin sangría)
+\emergencystretch=3em % evita líneas que se salgan del margen
+
+% Estilos de encabezado siguiendo la plantilla
+\newcommand{\seccion}[1]{\par\vspace{0.4cm}{\Large\textbf{#1}}\par\vspace{0.1cm}}
+\newcommand{\subseccion}[1]{\par\vspace{0.2cm}{\large\textbf{#1}}\par}
+\newcommand{\metodo}[1]{\par\vspace{0.1cm}\textbf{#1}\par}
+
+\begin{document}
+
+% Carátula (si el archivo Caratula.png no existe, el documento compila sin ella)
+\IfFileExists{Caratula.png}{%
+\begin{center}
+    \includegraphics[width=1\linewidth]{Caratula.png}
+\end{center}\newpage}{}
+
+\begin{center}
+        \Large{\textbf{ESTRUCTURAS DE DATOS Y ALGORITMOS II\\[.3em]
+        PROYECTO FINAL: Árboles AVL, Red-Black y de expresiones aritméticas\\}}
+\end{center}
+
+\textbf{OBJETIVO:} Que el alumno implemente aplicaciones relacionadas con los árboles binarios y que desarrolle sus habilidades de trabajo en equipo y programación orientada a objetos.
+\vspace{0.6cm}
+
+% ------------------------------------------------------------------
+\begin{center}
+\large{\textbf{INTRODUCCIÓN}}
+\end{center}
+
+En el ámbito de las ciencias de la computación, las estructuras de datos no lineales desempeñan un papel fundamental en la organización, el almacenamiento y la recuperación eficiente de la información. Entre ellas destacan los árboles binarios, cuya naturaleza jerárquica permite modelar relaciones complejas y optimizar operaciones de búsqueda respecto a las estructuras lineales tradicionales. No obstante, un árbol binario de búsqueda (BST) convencional es vulnerable a degradarse en una estructura equivalente a una lista ligada cuando recibe secuencias de datos ordenadas de manera creciente o decreciente, lo que compromete su rendimiento y eleva la complejidad temporal de sus operaciones de $O(\log n)$ a $O(n)$.
+
+Para superar esta limitación y garantizar tiempos de ejecución logarítmicos en las operaciones fundamentales de inserción, búsqueda y eliminación, el presente proyecto ---desarrollado en el marco de la asignatura Estructuras de Datos y Algoritmos II--- implementa dos de los modelos de árboles binarios de búsqueda autobalanceados más relevantes: los árboles AVL y los árboles Red-Black. Mientras que el árbol AVL mantiene un equilibrio estricto supervisando el factor de balance (diferencia de alturas entre subárboles) y aplicando rotaciones simples y dobles tras cada modificación, el árbol Red-Black preserva el equilibrio mediante propiedades cromáticas (nodos rojos y negros), un nodo centinela y rutinas de recoloreo y rotación, ofreciendo una alternativa eficiente con menor costo de reestructuración.
+
+De manera complementaria, el proyecto aborda una aplicación clásica de los árboles binarios en el análisis sintáctico y la evaluación de fórmulas matemáticas: los árboles de expresiones aritméticas. Esta implementación contempla la validación de expresiones ingresadas por el usuario (incluyendo multiplicaciones implícitas y el manejo de errores sintácticos mediante excepciones personalizadas), la construcción del árbol respetando la jerarquía de operadores a través de una adaptación del algoritmo Shunting-yard, la obtención de la Notación Polaca Inversa mediante un recorrido en postorden y el cálculo del resultado final apoyándose en una pila.
+
+La solución completa fue diseñada e implementada en lenguaje Java bajo los principios de la Programación Orientada a Objetos, encapsulando cada estructura en clases modulares e integrándolas en un menú interactivo de ejecución continua que permite manipular y visualizar jerárquicamente cada árbol desde consola. A lo largo de este reporte se detallan la arquitectura de clases, los fundamentos algorítmicos y las decisiones de diseño que sustentan el funcionamiento del programa.
+
+% ------------------------------------------------------------------
+\newpage
+\begin{center}
+\large{\textbf{DESARROLLO}}
+\end{center}
+
+% ============================== AVL ===============================
+\seccion{Árbol AVL}
+
+\subseccion{Clase Node}
+
+Esta clase es la unidad fundamental de la estructura (árbol AVL), ya que los objetos que integran el árbol son instancias de la misma. La clase contiene un atributo para almacenar el valor del nodo, dos para las referencias a sus nodos hijos izquierdo y derecho y uno para mantener un seguimiento de la altura actual en la que se encuentre, que, por defecto, es cero. Por último, se diseñó el constructor de la clase, que recibe como parámetro el valor que almacenará el nodo dentro de sí, y los métodos \texttt{set}/\texttt{get} para cada atributo.
+
+\subseccion{Clase ArbolAVL}
+
+Es la estructura que permite almacenar ordenadamente objetos de tipo \texttt{Node}. En esta se concentran los métodos para la búsqueda, inserción, eliminación, impresión y balanceo del árbol AVL. A continuación se describe a detalle el funcionamiento autobalanceado de la estructura, junto con el papel que desempeñan cada uno de sus atributos y métodos.
+
+\subseccion{Funcionamiento algorítmico de la clase ArbolAVL}
+
+El árbol AVL es una estructura binaria que permite mantener la complejidad temporal de cualquiera de sus operaciones (agregar, eliminar y buscar) en $O(\log n)$, siendo $n$ el número de nodos almacenados. Esto es posible gracias al concepto de ``rebalance''.
+
+Cuando un árbol binario de búsqueda recibe elementos cuyos valores son crecientes o decrecientes, este pasa a convertirse en una lista ligada simple, lo que conlleva inevitablemente a la pérdida de rapidez al momento de localizar valores. Los árboles AVL eliminan este problema al reorganizar sus nodos cuando existe un desbalance en el peso de algún par de subárboles internos. Un desbalance ocurre cuando el valor absoluto de la diferencia entre las alturas de los hijos de un nodo es mayor que 1 (a la diferencia de alturas se le llama factor de balance). En tal caso, se procede con alguna de las siguientes cuatro estrategias para rebalancear el árbol:
+
+\begin{itemize}
+    \item \textbf{Rotación derecha:} Se realiza cuando el factor de balance de algún nodo es menor que $-1$ (el hijo izquierdo es más alto en dos unidades que el derecho) y el hijo izquierdo del nodo tiene un factor de balance menor o igual que cero. Esta operación traslada al hijo izquierdo a la posición del nodo padre al asignar a este último al atributo \texttt{right} del hijo, vinculando, además, el hijo derecho del hijo izquierdo a la variable \texttt{left} del nodo padre original. Tras esto, el subárbol izquierdo pierde 1 de profundidad y el derecho gana 1.
+
+    \item \textbf{Rotación izquierda:} Se realiza cuando el factor de balance de algún nodo es mayor que 1 (el hijo derecho es más alto en dos unidades que el izquierdo) y el hijo derecho del nodo tiene un factor de balance mayor o igual que cero. Esta operación traslada al hijo derecho a la posición del nodo padre al asignar a este último al atributo \texttt{left} del hijo, vinculando, además, el hijo izquierdo del hijo derecho a la variable \texttt{right} del nodo padre original. Tras esto, el subárbol derecho pierde 1 de profundidad y el izquierdo gana 1.
+
+    \item \textbf{Rotación izquierda-derecha:} Es utilizada cuando existe un factor de balance menor que $-1$ en algún nodo y, a su vez, el hijo izquierdo de dicho elemento tiene un factor de balance mayor que cero. En este caso, primero se realiza una rotación izquierda sobre el hijo izquierdo para, posteriormente, aplicar una rotación derecha sobre el nodo en el que existía el desbalance.
+
+    \item \textbf{Rotación derecha-izquierda:} Es utilizada cuando existe un factor de balance mayor que 1 en algún nodo y, a su vez, el hijo derecho de dicho elemento tiene un factor de balance menor que cero. En este caso, primero se realiza una rotación derecha sobre el hijo derecho para, posteriormente, aplicar una rotación izquierda sobre el nodo en el que existía el desbalance.
+\end{itemize}
+
+Estas rotaciones aseguran que el factor de balance del árbol jamás supere el 1 o disminuya a menos de $-1$, evitando que la estructura se degenere y la complejidad temporal de sus operaciones incremente. Para poder implementar estas operaciones en nuestra estructura es necesario disponer de métodos que nos permitan mantener un registro de la altura y, en consecuencia, el factor de balance en todo momento.
+
+\metodo{Método height()}
+Retorna $-1$ si el nodo ingresado en el argumento tiene una dirección de memoria nula; de lo contrario, devuelve la altura del nodo. El valor $-1$ servirá más adelante para calcular elementos como el factor de balance.
+
+\metodo{Método updateHeight()}
+Consulta la altura de los hijos de un nodo y selecciona el máximo entre ambos; después, a dicho valor le suma 1 y lo asigna a la altura del nodo padre. Aquí también cobra sentido el retorno de $-1$ por el método \texttt{height()}, pues permite generalizar el cálculo de la altura para cualquier elemento del árbol.
+
+Los métodos \texttt{balanceFactor} y \texttt{rebalance} calculan lo que ya se explicó al inicio de esta sección: evalúan cualquier nodo y, en caso de que ocurra un desbalance, se procede con alguna de las cuatro rotaciones existentes.
+
+\metodo{Inserción de un nuevo nodo}
+Para agregar un valor nuevo al árbol primero es necesario verificar que actualmente este no se encuentre almacenado, por lo que se hace un recorrido binario dentro de la estructura que acaba si se encuentra el valor o se alcanza una hoja. Si ocurre lo segundo, se procede con la inserción del nuevo elemento. Este método realiza una serie de llamadas recursivas de sí mismo para desplazarse a lo largo del árbol hasta encontrar la posición correcta donde agregar el nodo, tal como lo haría un BST. Sin embargo, la diferencia radica en que, tras vincular el nuevo valor, se invocan los métodos \texttt{updateHeight()} y \texttt{rebalance()} sobre los nodos donde se efectuaron las llamadas recursivas. Este proceso se realiza desde el fondo hasta la raíz, por lo que, si tras actualizar alguna altura ocurre un desbalance, el método \texttt{rebalance()} siempre será capaz de volver a estabilizar a la estructura.
+
+\metodo{Eliminación de un nodo: deleteNode()}
+La eliminación de elementos resulta más compleja que la inserción, ya que en esta existen múltiples escenarios que la estructura debe ser capaz de cubrir para garantizar el balance de la estructura en todo momento.
+
+Para empezar, se verifica que el elemento a eliminar se encuentre dentro del árbol. Tras esto, se efectúan una serie de llamadas recursivas al propio método \texttt{deleteNode()} con el fin de desplazarse a lo largo de la estructura hasta alcanzar el nodo a remover. Aquí pueden existir tres posibles escenarios:
+
+\begin{enumerate}
+    \item \textbf{El nodo a eliminar es una hoja:} Este es el caso más sencillo de resolver, pues simplemente su valor se iguala a \texttt{null}.
+    \item \textbf{El nodo a eliminar solo cuenta con un hijo:} Para esta situación, la variable del nodo deja de apuntar hacia él y pasa a referenciar al nodo hijo cuya dirección no es nula.
+    \item \textbf{El nodo a eliminar cuenta con dos hijos no nulos:} Este es el caso más complejo, ya que es necesario obtener el hijo del subárbol izquierdo del nodo, más a la derecha de la estructura. Tras encontrarlo, su valor se asigna al nodo original y la hoja es eliminada con el método \texttt{deleteNode()}, solo que en lugar de iniciar en la raíz, se comienza desde el hijo izquierdo del nodo actual.
+\end{enumerate}
+
+Al terminar cualquiera de los tres procesos, se invocan los métodos \texttt{updateHeight()} y \texttt{rebalance()} sobre los nodos donde se efectuaron las llamadas recursivas, lo que, al igual que en \texttt{insertNode()}, estabiliza al árbol en caso de uno o varios desbalances originados por el algoritmo.
+
+\metodo{Búsqueda: find()}
+La búsqueda, como se mencionó anteriormente, se efectúa igual que en un BST ordinario; se verifica que el nodo actual apunte a una dirección no nula y se compara su valor con respecto al del objetivo. Si este es igual, la búsqueda termina y el valor es retornado; en caso contrario, se evalúa el hijo izquierdo o derecho, dependiendo de si el valor del nodo actual es mayor o menor que el objetivo.
+
+\metodo{Imprimir árbol: imprimirArbol()}
+El método público \texttt{imprimirArbol()} inicia la visualización invocando al método privado \texttt{imprimirRecursivo()} desde la raíz, enviando un prefijo vacío y una bandera que indica si el nodo es el último de su nivel. Mientras el nodo actual apunte a una dirección no nula, se muestra en consola su valor precedido por la sangría acumulada y los conectores gráficos (\texttt{└─} o \texttt{├─}) para reflejar la jerarquía. Finalmente, se actualiza el prefijo y se efectúan llamadas recursivas de sí mismo primero hacia el subárbol derecho y después hacia el izquierdo hasta recorrer toda la estructura.
+
+% =========================== RED BLACK ============================
+\seccion{Árbol Red-Black}
+
+\subseccion{Clase RBNode}
+
+Representa los nodos individuales que forman el árbol Red-Black. La clase cuenta con cinco atributos privados: la clave entera (\texttt{key}), tres referencias a otros nodos (\texttt{hIzq}, \texttt{hDer} y \texttt{padre}) y una variable booleana \texttt{color} que define si el nodo es rojo o negro a través de dos constantes públicas (\texttt{RED = true} y \texttt{BLACK = false}). A diferencia de un árbol binario común, aquí es obligatorio guardar la referencia hacia el padre de cada nodo para poder subir por la estructura al momento de revisar abuelos y tíos durante las rotaciones y recoloreos. La clase cuenta con tres constructores: uno completo con todos los atributos, uno para nuevos nodos que recibe la clave junto con el centinela \texttt{nil} y los inicializa en color rojo, y un constructor por defecto para crear el nodo centinela en color negro. Por último, incluye los métodos \texttt{get} y \texttt{set} de cada variable, además de dos métodos auxiliares (\texttt{isRed()} e \texttt{isBlack()}) que facilitan comprobar el color del nodo en las condiciones lógicas del árbol.
+
+\subseccion{Clase RBTree}
+
+Es la clase principal que administra el árbol Red-Black y contiene los métodos para modificarlo y consultarlo. En lugar de utilizar \texttt{null} para los nodos vacíos o las hojas, la clase usa un nodo centinela llamado \texttt{nil} de color negro, cuyas referencias (\texttt{hIzq}, \texttt{hDer}, \texttt{padre}) apuntan hacia sí mismo; la raíz (\texttt{root}) empieza apuntando a este mismo centinela cuando el árbol se encuentra vacío. La clase ofrece los métodos públicos \texttt{insertar}, \texttt{eliminar}, \texttt{buscar} e \texttt{imprimirArbol}. De forma interna, se apoya en métodos privados para mantener las reglas del árbol: \texttt{rotarIzq} y \texttt{rotarDer} para reacomodar las ramas, \texttt{transplantar} y \texttt{minimo} para sustituir nodos durante las bajas, y las rutinas \texttt{insertFixup} y \texttt{deleteFixup} para reparar los colores y el balance después de agregar o quitar un elemento.
+
+\subseccion{Funcionamiento algorítmico del árbol Red-Black}
+
+El árbol Red-Black es un árbol binario de búsqueda autobalanceado que garantiza un tiempo de ejecución $O(\log n)$ en búsquedas, inserciones y eliminaciones. A diferencia de los árboles AVL (que balancean calculando la diferencia estricta de alturas entre hijos), el árbol Red-Black mantiene el balance pintando cada nodo de rojo o negro bajo cinco reglas obligatorias:
+
+\begin{enumerate}
+    \item Todo nodo es rojo o negro.
+    \item La raíz siempre es negra.
+    \item Todas las hojas (\texttt{nil}) son negras.
+    \item Un nodo rojo no puede tener hijos rojos (no puede haber dos rojos seguidos).
+    \item Cualquier camino simple desde un nodo hasta sus hojas descendientes debe tener exactamente la misma cantidad de nodos negros (misma altura negra).
+\end{enumerate}
+
+El balanceo se realiza mediante rotaciones (izquierda y derecha), las cuales cambian los enlaces entre un nodo padre y su hijo sin alterar el orden inorden de las claves.
+
+\metodo{Inserción e insertFixup}
+Para insertar un valor, se busca su posición como en cualquier árbol binario comparando si la clave es menor o mayor a los nodos existentes. Al llegar a una hoja \texttt{nil}, se coloca el nuevo nodo en color rojo con sus hijos apuntando a \texttt{nil}. Se inserta rojo para no alterar la cantidad de nodos negros de la rama; sin embargo, si su padre también es rojo, se rompe la regla de no tener dos rojos consecutivos y entra en acción el método \texttt{insertFixup}.
+
+Dentro de un ciclo que se repite mientras el padre sea rojo, el algoritmo revisa el color del tío (el hermano del padre):
+
+\begin{itemize}
+    \item \textbf{Caso 1 (el tío es rojo):} Se pintan de negro tanto el padre como el tío, y el abuelo pasa a ser rojo. Después, el nodo en revisión pasa a ser el abuelo para seguir verificando los niveles superiores.
+    \item \textbf{Caso 2 (el tío es negro y el nodo forma un triángulo/zig-zag con el padre y el abuelo):} Se hace una rotación sobre el padre para alinear los nodos en línea recta, pasando de inmediato al Caso 3.
+    \item \textbf{Caso 3 (el tío es negro y los nodos están en línea recta):} El padre pasa a ser negro, el abuelo pasa a ser rojo y se rota el abuelo hacia el lado contrario. Con esto se resuelve el desbalance.
+\end{itemize}
+
+Al salir del ciclo, siempre se asegura que la raíz sea negra.
+
+\metodo{Eliminación y deleteFixup}
+Para eliminar, primero se busca el nodo con la clave deseada. Si el nodo tiene a lo sumo un hijo, se reemplaza directamente con ese hijo usando el método \texttt{transplantar}. Si tiene dos hijos, se busca su sucesor inorden (el nodo más pequeño del subárbol derecho con \texttt{minimo}), se coloca en la posición del nodo borrado y conserva el color del nodo que se eliminó.
+
+Si el nodo que realmente se quitó del árbol era de color rojo, las reglas no se rompen y el proceso termina. Pero si era de color negro, la rama pierde un negro y se genera un desbalance (llamado conceptualmente ``doble negro'' en el nodo hijo $x$ que tomó su lugar). El método \texttt{deleteFixup} repara esta pérdida revisando al hermano ($w$) de $x$:
+
+\begin{itemize}
+    \item \textbf{Caso 1 (el hermano $w$ es rojo):} Se cambia el color del hermano a negro, el padre a rojo y se rota el padre hacia el lado de $x$ para que el nuevo hermano sea negro.
+    \item \textbf{Caso 2 (el hermano $w$ es negro y sus dos hijos son negros):} El hermano pasa a ser rojo y el problema del negro faltante sube al padre ($x = x.\texttt{padre}$).
+    \item \textbf{Caso 3 (el hermano $w$ es negro, su hijo cercano a $x$ es rojo y el lejano es negro):} Se intercambian los colores del hermano y de su hijo rojo, y se rota el hermano para convertir la situación en el Caso 4.
+    \item \textbf{Caso 4 (el hermano $w$ es negro y su hijo lejano a $x$ es rojo):} El hermano toma el color del padre, el padre y el sobrino lejano se pintan de negro, y se rota el padre hacia el lado de $x$. Con este paso el balance queda completamente restaurado y termina la reparación.
+\end{itemize}
+
+Al finalizar, el nodo actual se asegura de quedar en color negro.
+
+% ========================= EXPRESIONES ============================
+\seccion{Árbol de expresiones aritméticas}
+
+\subseccion{Clase nodoAritmetico}
+
+Es la base de la cual funcionará el árbol de expresiones aritméticas, ya que es el encargado de crear los nodos que tendrá el árbol, incluyendo la raíz. La clase cuenta con 4 atributos: las referencias a su hijo izquierdo y su hijo derecho, un valor booleano que representa si se trata de un valor numérico guardado como \texttt{String} o de un operador, y el valor que tendrá el nodo. Debido a que este puede ser un carácter o un número decimal, se decidió que se trate de un tipo de dato \texttt{String}.
+
+\subseccion{Clase ExpresionInvalidaException}
+
+Se trata de una clase de excepción, la cual hereda de \texttt{Exception}, por lo que es una excepción verificada. La clase fue diseñada para que exista una forma de detener la creación de un árbol cuya expresión es inválida. Es una forma de avisar que algo falló durante la creación del árbol. Fue creada debido a que es una cuestión específica del programa y no es algo que se pueda cubrir con una excepción ya existente de Java.
+
+\subseccion{Funcionamiento del programa y clase arithmeticExpressionTree}
+
+El programa permite introducir cualquier tipo de expresiones matemáticas, sin importar si incluyen multiplicaciones implícitas. A continuación presentamos ejemplos de expresiones válidas:
+
+\begin{itemize}
+    \item \texttt{-2+5(9*2)}
+    \item \texttt{+7(1(4))}
+    \item \texttt{(-3)(-4)}
+    \item \texttt{10/8-7*2}
+    \item \texttt{23- 13 +7 /100}
+    \item \texttt{99 - (-3)2}
+\end{itemize}
+
+Como es posible notar, es indistinto el colocar uno o varios espacios entre los operandos (números) y los operadores. Además, como se mencionó previamente, es posible dejar multiplicaciones implícitas.
+
+Inclusive, el programa es capaz de manejar entradas que no correspondan a alguna expresión o presenten errores, tales como:
+
+\begin{itemize}
+    \item Entradas vacías.
+    \item Entradas conformadas únicamente por espacios.
+    \item Números con más de un punto decimal, ejem. \texttt{3.14.16.29}.
+    \item Paréntesis desbalanceados, ejem. \texttt{( ( )}.
+    \item Paréntesis con orden incorrecto, ejem. \texttt{)(()}.
+    \item Entradas con caracteres no relacionados con operaciones aritméticas (cualquier símbolo extra).
+    \item Operadores de sobra u operandos faltantes, ejem. \texttt{10+ 8/}.
+\end{itemize}
+
+En caso de que se trate de una expresión inválida, el programa indica cuál es el problema que ocurrió. Esto es posible gracias a la excepción que se creó.
+
+Para poder realizar todo lo que se menciona previamente, el programa utiliza varios métodos auxiliares previos a intentar generar el árbol, e inclusive durante la misma creación del mismo.
+
+\subseccion{Algoritmo para la construcción del árbol de expresiones aritméticas y su solución}
+
+Antes de hablar del algoritmo de construcción del árbol, es necesario añadir que el orden de jerarquía de los operadores es:
+\begin{center}
+    \texttt{\textasciicircum} $\;\rightarrow\;$ \texttt{*}\,,\;\texttt{/} $\;\rightarrow\;$ \texttt{-}\,,\;\texttt{+}
+\end{center}
+Considerando que el más a la izquierda es el que tiene mayor jerarquía y el que está a la derecha es el de menor jerarquía. Lo que significa que el que tenga mayor jerarquía será el primero en realizarse.
+
+El algoritmo usado dentro de la clase \texttt{arithmeticExpressionTree} para crear el árbol es \textit{Shunting-yard} adaptado a nodos, el cual utiliza 2 pilas, una de nodos y otra de operadores. Consiste en lo siguiente:
+
+\begin{enumerate}
+    \item Si se lee un operando (número o variable), se debe crear un nodo con ese valor y añadirlo a la pila de nodos.
+    \item Si se lee un paréntesis de apertura, se debe meter directamente a la pila de operadores.
+    \item Si se lee un operador:
+    \begin{enumerate}
+        \item Primero se tiene que revisar el operador que está en el tope de la pila, deteniéndose si la pila quedó vacía o si se encuentra un paréntesis de apertura:
+        \begin{enumerate}
+            \item Si el operador es \texttt{+}, \texttt{-}, \texttt{*} o \texttt{/}, se saca un operador de la pila mientras tenga mayor o igual precedencia que el operador leído.
+            \item Si el operador es \texttt{\textasciicircum}, se saca el operador de la pila solo cuando el operador tenga mayor precedencia que el operador leído.
+        \end{enumerate}
+        \item Por cada operador que se haya sacado de la pila:
+        \begin{enumerate}
+            \item Se crea un nuevo nodo, el cual almacenará el operador que extrajimos de la pila.
+            \item Se sacan 2 nodos de la pila de nodos. El primero será el hijo derecho del nuevo nodo, el segundo, el hijo izquierdo.
+            \item Se añade a la pila el nuevo nodo que hemos creado.
+        \end{enumerate}
+        \item Si ya no quedan operadores por sacar, se añade a la pila el operador leído.
+    \end{enumerate}
+    \item Si leemos un paréntesis de cierre, hasta encontrar un paréntesis de apertura:
+    \begin{enumerate}
+        \item Se deberán sacar operadores de la pila de operadores, creando subárboles (se realiza lo mismo que en el punto 3b: por cada operador extraído de la pila de operadores, se extraen 2 de la pila de nodos y se asignan como hijo derecho e izquierdo, respectivamente).
+    \end{enumerate}
+    \item Cuando hayamos leído toda la expresión, se deberá vaciar la pila de operadores y enlazar los nodos correspondientes (repetir el paso 3b). Una vez no queden más operadores, deberá quedar un solo elemento restante en la pila de nodos. Se extraerá ese nodo, el cual será la raíz del árbol.
+\end{enumerate}
+
+Una vez realizado lo anterior, deberíamos tener el árbol hecho. Posteriormente se hace el recorrido del árbol en postorden mediante una función recursiva, cuyo caso base es que se trate de un nodo \texttt{null}, lo que significa que el nodo que llamó a la función era una hoja. La función se llama recursivamente a sí misma para el subárbol izquierdo, después para el derecho y finalmente guarda el valor del nodo en un \texttt{ArrayList}. Al finalizar la recursión, lo que ese \texttt{ArrayList} contendrá es la notación polaca inversa.
+
+Finalmente, para obtener el resultado, usamos la ``Resolución de la expresión con el uso de una pila'', algoritmo el cual consiste en ir elemento por elemento de nuestro \texttt{ArrayList} y:
+
+\begin{enumerate}
+    \item Si el elemento es un operando, se añade a la pila.
+    \item Si el elemento es un operador:
+    \begin{enumerate}
+        \item Sacamos dos números de la pila.
+        \item El primero en extraerse de la pila nos dará el operando derecho ($b$), y el segundo el operando izquierdo ($a$). Ejemplo: $a - b$; $a / b$.
+        \item Calculamos el resultado de la operación y el resultado se vuelve a añadir a la pila.
+    \end{enumerate}
+    \item Una vez hayamos recorrido todo el \texttt{ArrayList}, en la pila solo deberá quedar el resultado.
+\end{enumerate}
+
+Es importante añadir que al crear el árbol no se verifica que no existan divisiones entre cero, por lo que es posible crearlo y visualizar cómo quedaría estructurado. Pero al intentar obtener el resultado, el programa está preparado para que, si hay una división entre cero, se avise al usuario que no es posible resolverlo debido a que existe una división entre cero.
+
+% ------------------------------------------------------------------
+\newpage
+\textbf{{\large CONCLUSIONES}}
+\vspace{.3cm}
+
+\textbf{Benavides Cantero Sian:} La implementación de distintas variantes de árboles binarios resulta muy útil cuando se busca organizar información de manera jerárquica, mantener búsquedas rápidas o resolver expresiones matemáticas respetando su orden de operaciones. Sin embargo, durante el desarrollo de este proyecto, la principal dificultad radicó en comprender y programar las reglas que mantienen equilibradas las estructuras cada vez que se agrega o elimina un dato. Por un lado, en el árbol AVL fue necesario cuidar que el cálculo de alturas y el factor de balance actualizaran correctamente cada rama tras aplicar las rotaciones en el método \texttt{rebalance}, especialmente al eliminar nodos con dos hijos en \texttt{deleteNode}. Por otro lado, en el árbol Red-Black (\texttt{RBTree}) el mayor reto fue seguir el rastro de las referencias entre padres, hijos y el nodo centinela \texttt{nil}, ya que las rutinas \texttt{insertFixup} y \texttt{deleteFixup} dependen del color de nodos cercanos como el tío o el hermano para decidir cuándo recolorear y cuándo rotar sin romper las propiedades del árbol.
+
+A pesar de esta complejidad inicial, analizar cada estructura por separado y probar su comportamiento mediante el menú interactivo en Java me permitió alcanzar un entendimiento mucho más claro sobre cómo funcionan por dentro. Al comparar ambos árboles balanceados, pude notar la diferencia entre mantener un equilibrio estricto mediante alturas en el AVL frente a un equilibrio basado en reglas de color en el Red-Black, logrando en ambos casos evitar que la estructura pierda eficiencia. Asimismo, desarrollar el árbol de expresiones aritméticas resultó muy ilustrativo para conectar los árboles con otras estructuras como las pilas.
+
+Finalmente, considero que dividir el proyecto en clases independientes para cada estructura (\texttt{Node}, \texttt{RBNode}, \texttt{nodoAritmetico} y sus respectivos administradores) facilitó tanto la programación orientada a objetos como el trabajo en equipo, ya que permitió integrar cada módulo dentro de un mismo menú de ejecución continua sin generar conflictos en el código. Esta organización modular deja una base sólida y ordenada que podría ampliarse en el futuro para almacenar registros más complejos, por lo que considero que los objetivos del proyecto fueron cumplidos en su totalidad.
+
+\vspace{.3cm}
+\textbf{González Sánchez Ayax R:} Los objetivos del proyecto se cumplieron ya que al llevar a cabo este proyecto se desarrollaron los algoritmos de tres tipos de árboles binarios (los árboles AVL, Red-Black y los de expresiones aritméticas). Todo esto realizado en un lenguaje orientado a objetos y de manera colaborativa. El desarrollo de este tipo de árboles me permitió tener una perspectiva más amplia de cómo se desarrollan varias estructuras no lineales muy usadas en el desarrollo de software.
+
+\vspace{.3cm}
+\textbf{Rosas Flores Marco Saúl:} Al concluir el desarrollo de este proyecto se lograron cumplir satisfactoriamente los objetivos planteados al implementar árboles binarios en Java, abarcando árboles AVL, árboles Red-Black y árboles de expresiones aritméticas. Trabajar directamente sobre estas estructuras permitió contrastar la teoría investigada con los retos reales que implica su implementación, reforzando la comprensión sobre su comportamiento.
+
+La implementación del árbol Red-Black destacó como una herramienta sumamente útil y eficiente para la gestión dinámica de información frente a la rigidez del árbol AVL. Al sustituir el cálculo estricto de alturas, el árbol tolera un desbalance moderado que reduce drásticamente las rotaciones necesarias durante inserciones y eliminaciones, conservando la complejidad $O(\log n)$ en el peor de los casos para todas sus operaciones. Asimismo, la integración del nodo centinela \texttt{nil} simplificó en gran medida la lógica del código al evitar excepciones de tipo \texttt{NullPointerException} durante el rebalanceo. Finalmente, resulta de gran valor profundizar en el estudio de diversos tipos de árboles, pues son estructuras indispensables y altamente versátiles en la programación; su dominio permite seleccionar la solución adecuada ante problemas que requieran indexación, optimización de búsquedas o procesamiento jerárquico de información.
+
+% ------------------------------------------------------------------
+\vspace{.6cm}
+\textbf{{\large BIBLIOGRAFÍA}}
+\vspace{.3cm}
+
+\begin{itemize}
+    \item Brilliant Math \& Science Wiki. (17 de febrero, 2019). \textit{Red-Black Tree}. \url{https://brilliant.org/wiki/red-black-tree/}
+    \item GitHub. (s. f.). \textit{BinarySearchTreeRecursive.java}. \url{https://github.com/SvenWoltmann/binary-tree/blob/main/src/main/java/eu/happycoders/binarytree/BinarySearchTreeRecursive.java#L57}
+    \item Google. (s.f.). \textit{Árboles Red black}. \url{https://sites.google.com/unsa.edu.pe/aspe/algoritmos/avl/%C3%A1rboles-red-black?pli=1&authuser=0}
+    \item HappyCoders. (s. f.). \textit{AVL Tree in Java}. \url{https://www.happycoders.eu/algorithms/avl-tree-java/}
+    \item Morris J. (1998). \textit{Data Structures and Algorithms. 8.2 Red-Black Trees}. \url{https://profesores.elo.utfsm.cl/~agv/elo320/PLDS210/red_black.html}
+    \item Nava A. (23 de noviembre, 2020). \textit{Red-Black Tree}. \url{https://audreyn.medium.com/red-black-tree-d2dae804a197}
+    \item W3Schools. (s. f.). \textit{DSA AVL Trees}. \url{https://www.w3schools.com/dsa/dsa_data_avltrees.php}
+\end{itemize}
+
+\end{document}
