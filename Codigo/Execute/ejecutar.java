@@ -8,6 +8,9 @@ import RedBlack.RBTree;
 public class ejecutar{
     public static void main(String[] args) {
         boolean repetir= true;
+        arithmeticExpressionTree aritmetricTree= null;
+        ArbolAVL arbolAVL = new ArbolAVL();
+        RBTree arbolRB = new RBTree();
         while(repetir){
             System.out.println("==========================================================================");
             System.out.println("                     A R B O L E S  B I N A R I O S");
@@ -18,9 +21,6 @@ public class ejecutar{
             System.out.println("    3)Árbol de Expresión Aritmética");
             System.out.println("    4)Salir del programa");
             int op = Read.intReader();
-            arithmeticExpressionTree aritmetricTree= null;
-            ArbolAVL arbolAVL = new ArbolAVL();
-            RBTree arbolRB = new RBTree();
             switch(op){
                 case 1 -> {
                     int opAvl = 0;
